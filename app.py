@@ -9,7 +9,7 @@ from llm import ask_llm
 
 # ---------- Page config (must be the first Streamlit call) ----------
 st.set_page_config(
-    page_title="Resume AI Assistant",
+    page_title="Amit AI ",
     page_icon="✨",
     layout="wide",
     initial_sidebar_state="expanded",
