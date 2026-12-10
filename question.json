@@ -1,0 +1,58 @@
+[
+  {
+    "id": "education_degree",
+    "question": "What degree and specialization did Amit complete?",
+    "answerable": true,
+    "expected_answer_keywords": ["b.tech", "artificial intelligence", "machine learning"],
+    "expected_context_keywords": ["b.tech", "artificial intelligence", "machine learning"]
+  },
+  {
+    "id": "education_cgpa",
+    "question": "What CGPA did Amit get in his B.Tech?",
+    "answerable": true,
+    "expected_answer_keywords": ["7.8", "10"],
+    "expected_context_keywords": ["cgpa", "7.8"]
+  },
+  {
+    "id": "rag_skills",
+    "question": "Which tools and concepts does Amit list for building RAG applications?",
+    "answerable": true,
+    "expected_answer_keywords": ["langchain", "rag"],
+    "expected_context_keywords": ["langchain", "rag"]
+  },
+  {
+    "id": "hiring_project",
+    "question": "What does the HireSense project do, and which explainability tool does it use?",
+    "answerable": true,
+    "expected_answer_keywords": ["resume", "shap"],
+    "expected_context_keywords": ["hiresense", "shap"]
+  },
+  {
+    "id": "matching_method",
+    "question": "How does HireSense match a candidate to a job description?",
+    "answerable": true,
+    "expected_answer_keywords": ["tf-idf", "cosine similarity"],
+    "expected_context_keywords": ["tf-idf", "cosine similarity"]
+  },
+  {
+    "id": "chatbot_project",
+    "question": "Which API did GenChat use, and how did it maintain conversation context?",
+    "answerable": true,
+    "expected_answer_keywords": ["groq", "memory"],
+    "expected_context_keywords": ["genchat", "groq", "memory"]
+  },
+  {
+    "id": "backend_skills",
+    "question": "Which Java backend framework is listed in Amit's skills?",
+    "answerable": true,
+    "expected_answer_keywords": ["spring boot"],
+    "expected_context_keywords": ["spring boot"]
+  },
+  {
+    "id": "unsupported_school_score",
+    "question": "What score did Amit receive in his Class 10 board exams?",
+    "answerable": false,
+    "expected_answer_keywords": [],
+    "expected_context_keywords": []
+  }
+]

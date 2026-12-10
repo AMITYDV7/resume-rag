@@ -4,7 +4,15 @@ import streamlit as st
 
 from embedding import create_embeddings
 from langchain_chroma import Chroma
-from llm import ask_llm
+from rag import answer_question
+
+
+def answer_question(query, vector_store):
+    retrieved_docs = vector_store.similarity_search(query)
+    context = "\n\n".join(doc.page_content for doc in retrieved_docs)
+    answer = str(ask_llm(context, query))
+
+    return answer, retrieved_docs
 
 
 # ---------- Page config (must be the first Streamlit call) ----------
@@ -259,7 +267,7 @@ if query:
     with st.chat_message("assistant", avatar="✨"):
         with st.spinner("Thinking…"):
             # Search relevant chunks
-            data = vector_store.similarity_search(query)
+            answer, _ = answer_question(query, vector_store)
 
             # Convert documents → context
             content = "\n\n".join(doc.page_content for doc in data)
