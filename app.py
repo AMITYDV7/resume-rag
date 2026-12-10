@@ -3,6 +3,7 @@ import time
 import streamlit as st
 
 from embedding import create_embeddings
+from evaluate_rag import run_evaluation
 from langchain_chroma import Chroma
 from rag import answer_question
 
@@ -197,6 +198,10 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 if "pending" not in st.session_state:
     st.session_state.pending = None
+if "run_evaluation" not in st.session_state:
+    st.session_state.run_evaluation = False
+if "evaluation_result" not in st.session_state:
+    st.session_state.evaluation_result = None
 
 SUGGESTIONS = [
     "Summarize this resume in 3 lines",
@@ -215,6 +220,10 @@ with st.sidebar:
         st.session_state.messages = []
         st.session_state.pending = None
         st.rerun()
+
+    if st.button("📊 Run RAG evaluation", use_container_width=True):
+        st.session_state.run_evaluation = True
+    st.caption("Runs the questions in question.json through the RAG and LLM APIs.")
 
     st.markdown('<div class="sb-label">Try asking</div>', unsafe_allow_html=True)
     for i, s in enumerate(SUGGESTIONS):
@@ -271,3 +280,52 @@ if query:
         box.markdown(answer)
 
     st.session_state.messages.append({"role": "assistant", "content": answer})
+
+# ---------- Run evaluation only after the user clicks the sidebar button ----------
+if st.session_state.run_evaluation:
+    st.session_state.run_evaluation = False
+    progress = st.progress(0, text="Starting evaluation…")
+
+    def update_evaluation_progress(completed, total):
+        progress.progress(completed / total, text=f"Evaluating question {completed} of {total}…")
+
+    try:
+        with st.spinner("Running evaluation questions…"):
+            metrics, evaluation_rows, results_csv = run_evaluation(
+                vector_store,
+                progress_callback=update_evaluation_progress,
+            )
+        st.session_state.evaluation_result = {
+            "metrics": metrics,
+            "rows": evaluation_rows,
+            "csv": results_csv,
+        }
+        progress.empty()
+    except Exception as error:
+        progress.empty()
+        st.error(f"Evaluation failed: {error}")
+
+# Keep the latest report visible across Streamlit reruns.
+if st.session_state.evaluation_result:
+    report = st.session_state.evaluation_result
+    metrics = report["metrics"]
+    st.divider()
+    st.subheader("RAG Evaluation Results")
+    st.caption(
+        "Keyword-based scores are a simple baseline. Review the answers and retrieved "
+        "context below; they are not a full semantic correctness score."
+    )
+    metric_columns = st.columns(6)
+    metric_columns[0].metric("Questions", metrics["question_count"])
+    metric_columns[1].metric("Context keyword recall", f'{metrics["mean_context_keyword_recall"]:.0%}')
+    metric_columns[2].metric("Answer keyword recall", f'{metrics["mean_answer_keyword_recall"]:.0%}')
+    metric_columns[3].metric("Unsupported abstention", f'{metrics["unsupported_question_abstention_rate"]:.0%}')
+    metric_columns[4].metric("Mean latency", f'{metrics["mean_latency_seconds"]:.2f} s')
+    metric_columns[5].metric("Median latency", f'{metrics["median_latency_seconds"]:.2f} s')
+    st.dataframe(report["rows"], use_container_width=True, hide_index=True)
+    st.download_button(
+        "Download per-question results (CSV)",
+        data=report["csv"],
+        file_name="resume_rag_evaluation.csv",
+        mime="text/csv",
+    )
