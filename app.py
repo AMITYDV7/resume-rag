@@ -259,14 +259,7 @@ if query:
 
     with st.chat_message("assistant", avatar="✨"):
         with st.spinner("Thinking…"):
-            # Search relevant chunks
             answer, _ = answer_question(query, vector_store)
-
-            # Convert documents → context
-            content = "\n\n".join(doc.page_content for doc in data)
-
-            # Send context + question to LLM
-            answer = str(ask_llm(content, query))
 
         # Streaming-style typewriter effect
         box = st.empty()
